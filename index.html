@@ -170,7 +170,6 @@ html,body{height:100%;background:#04101f;overflow:hidden;font-family:'Oswald',sy
    Add future years here. HANUKKAH_HOUR is the local hour (24h) used as "sundown". */
 const HANUKKAH_START = {2026:4, 2027:24, 2028:12};
 const HANUKKAH_HOUR = 17;
-const CELEBRATE_MS = 24*60*60*1000;           // celebration shows for the first day
 const DAY=864e5, HR=36e5, MIN=6e4;
 
 const HOLIDAYS = {
@@ -218,7 +217,8 @@ function stateFor(key,now){
   const y=new Date(now).getFullYear();
   for(let yr=y-1;yr<=y+2;yr++){
     const t=HOLIDAYS[key].date(yr);
-    if(t && now < t.getTime()+CELEBRATE_MS) return {t,live:now>=t.getTime()};
+    // Greeting stays up until the end of the calendar year, then the next countdown begins
+    if(t && now < new Date(t.getFullYear()+1,0,1).getTime()) return {t,live:now>=t.getTime()};
   }
   return null;
 }
