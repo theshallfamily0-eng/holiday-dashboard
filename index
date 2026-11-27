@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Holiday Countdown</title>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Cinzel+Decorative:wght@700&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#04101f;overflow:hidden;font-family:'Oswald',system-ui,sans-serif}
+
+/* App column: full width on phones, stays portrait on big screens */
+#app{position:relative;width:min(100vw,62vh);height:100dvh;margin:0 auto;container-type:inline-size;overflow:hidden}
+.half{position:absolute;left:0;right:0;height:50%}
+.half svg{width:100%;height:100%;display:block}
+.xm{top:0}.hn{bottom:0}
+
+/* Cream card spanning both halves */
+.card{position:absolute;left:5cqw;right:5cqw;top:19cqw;bottom:19cqw;display:flex;flex-direction:column;
+  background:linear-gradient(180deg,#fdf6e3,#f8eed4);border:.7cqw solid #dcc072;border-radius:5cqw;
+  box-shadow:0 2cqw 7cqw rgba(0,0,0,.45),inset 0 0 0 1cqw #fdf6e3,inset 0 0 0 1.3cqw #ead9a2;padding:3cqw 2cqw}
+.sec{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.4cqw;text-align:center}
+.rule{display:flex;align-items:center;gap:2cqw;color:#c9a227;font-size:4cqw;margin:0 4cqw}
+.rule::before,.rule::after{content:'';flex:1;border-top:.4cqw dashed #d8c27a}
+
+.title{font-size:10cqw;line-height:1.1}
+.xmas .title{font-family:'Mountains of Christmas',cursive;color:#a8102a}
+.xmas .title::before,.xmas .title::after{content:'🎄';font-size:7cqw;margin:0 1.5cqw}
+.hanu .title{font-family:'Cinzel Decorative',serif;font-size:8.2cqw;color:#1b3f9e}
+.hanu .title::before,.hanu .title::after{content:'✡';color:#c9a227;font-size:7cqw;margin:0 2cqw}
+.sub{font-size:3.4cqw;letter-spacing:.12em;text-transform:uppercase;color:#5d5a50;font-weight:500}
+
+/* Flip clock */
+.clock{display:flex;align-items:flex-end;justify-content:center;gap:1.6cqw}
+.grp{display:flex;align-items:flex-end;gap:.7cqw}
+.unit{font-size:4.6cqw;font-weight:600;color:#5d5a50;padding-bottom:1.4cqw;margin-right:.6cqw}
+.xmas{--tbg:#0a4a2b;--tbg2:#073a21;--tc:#ff8a8a}
+.hanu{--tbg:#1f52cf;--tbg2:#1840a5;--tc:#fff}
+.tile{--w:10.2cqw;--h:15cqw;position:relative;width:var(--w);height:var(--h);perspective:60cqw;
+  font-family:'Oswald',sans-serif;font-weight:600;filter:drop-shadow(0 .6cqw .8cqw rgba(0,0,0,.3))}
+.h,.flap{position:absolute;left:0;right:0;height:50%;overflow:hidden;backface-visibility:hidden}
+.h span,.flap span{display:block;height:var(--h);line-height:var(--h);text-align:center;font-size:calc(var(--h)*.7);color:var(--tc)}
+.t{top:0;background:var(--tbg);border-radius:1.4cqw 1.4cqw 0 0}
+.b{bottom:0;background:var(--tbg2);border-radius:0 0 1.4cqw 1.4cqw}
+.b span{margin-top:calc(var(--h)/-2)}
+.ft{top:0;background:var(--tbg);border-radius:1.4cqw 1.4cqw 0 0;transform-origin:bottom;animation:ft .3s ease-in forwards}
+.fb{bottom:0;background:var(--tbg2);border-radius:0 0 1.4cqw 1.4cqw;transform-origin:top;transform:rotateX(90deg);animation:fb .3s .3s ease-out forwards}
+.fb span{margin-top:calc(var(--h)/-2)}
+@keyframes ft{to{transform:rotateX(-90deg)}}
+@keyframes fb{to{transform:rotateX(0)}}
+.tile::after{content:'';position:absolute;left:0;right:0;top:calc(50% - .15cqw);height:.3cqw;background:rgba(0,0,0,.45);z-index:3}
+
+/* Celebration */
+.greet{display:none;font-size:12cqw;line-height:1.1;padding:0 3cqw;animation:pop 2.4s ease-in-out infinite}
+.xmas .greet{font-family:'Mountains of Christmas',cursive;color:#a8102a;text-shadow:.4cqw .4cqw 0 #1c6b40}
+.hanu .greet{font-family:'Cinzel Decorative',serif;font-size:8.6cqw;color:#1b3f9e;text-shadow:.3cqw .3cqw 0 #e8c14a}
+.live .title,.live .clock,.live .sub{display:none}
+.live .greet{display:block}
+@keyframes pop{50%{transform:scale(1.05) rotate(-1deg)}}
+@media (prefers-reduced-motion:reduce){.ft,.fb{animation-duration:.01s;animation-delay:0s}.greet{animation:none}}
+
+/* Date/time widget */
+.stamp{position:absolute;top:max(3cqw,env(safe-area-inset-top));right:4cqw;z-index:5;text-align:right;color:#fff;
+  background:rgba(6,16,32,.62);border:1px solid rgba(255,255,255,.3);border-radius:3cqw;padding:1.6cqw 3cqw;backdrop-filter:blur(6px)}
+.stamp b{display:block;font-size:3.3cqw;letter-spacing:.1em;text-transform:uppercase;font-weight:500;color:#cfe0ff}
+.stamp span{font-size:6cqw;font-weight:600;letter-spacing:.04em}
+
+/* Test controls */
+#tb{position:absolute;left:2cqw;bottom:2cqw;z-index:6;width:9cqw;height:9cqw;border-radius:50%;border:1px solid rgba(255,255,255,.4);
+  background:rgba(6,16,32,.7);font-size:4.4cqw;cursor:pointer;opacity:.6}
+#tb:hover,#tb:focus-visible{opacity:1}
+#tp{position:absolute;left:2cqw;bottom:12cqw;z-index:6;background:#0b1830;border:1px solid rgba(255,255,255,.3);border-radius:3cqw;padding:2cqw;display:flex;flex-direction:column;gap:1.4cqw}
+#tp[hidden]{display:none}
+#tp button{font:500 3.6cqw 'Oswald',sans-serif;color:#fff;background:#1f52cf;border:0;border-radius:2cqw;padding:2cqw 3cqw;cursor:pointer;text-align:left}
+#tp button.on{background:#c9a227;color:#111}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- CHRISTMAS BACKDROP (top half) -->
+  <div class="half xm">
+    <svg viewBox="0 0 400 440" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="gx" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#083d27"/><stop offset="1" stop-color="#127046"/></linearGradient>
+        <pattern id="sn" width="70" height="70" patternUnits="userSpaceOnUse"><circle cx="10" cy="12" r="1.8" fill="#fff" opacity=".55"/><circle cx="46" cy="30" r="1.3" fill="#fff" opacity=".45"/><circle cx="26" cy="56" r="1.6" fill="#fff" opacity=".5"/><circle cx="62" cy="62" r="1.1" fill="#fff" opacity=".4"/></pattern>
+        <g id="tree">
+          <polygon points="40,4 62,40 18,40" fill="#1f9158"/><polygon points="40,24 70,68 10,68" fill="#187a49"/><polygon points="40,50 78,102 2,102" fill="#1f9158"/>
+          <rect x="34" y="102" width="12" height="16" fill="#6b3e1f"/>
+          <polygon points="40,-6 43,2 51,2 45,7 47,15 40,10 33,15 35,7 29,2 37,2" fill="#f4c542"/>
+          <circle cx="32" cy="34" r="3.5" fill="#d62839"/><circle cx="48" cy="58" r="3.5" fill="#f4c542"/><circle cx="26" cy="72" r="3.5" fill="#d62839"/><circle cx="56" cy="88" r="3.5" fill="#e8eef2"/><circle cx="36" cy="92" r="3.5" fill="#f4c542"/>
+        </g>
+      </defs>
+      <rect width="400" height="440" fill="url(#gx)"/><rect width="400" height="440" fill="url(#sn)"/>
+      <use href="#tree" transform="translate(10,18) scale(.95)"/>
+      <use href="#tree" transform="translate(88,40) scale(.7)"/>
+      <path d="M0 4Q50 22 100 4Q150 22 200 4Q250 22 300 4Q350 22 400 4" stroke="#05261a" stroke-width="2" fill="none"/>
+      <g stroke="#fff6c8" stroke-width=".6">
+        <circle cx="25" cy="11" r="3.4" fill="#ff5a5a"/><circle cx="75" cy="11" r="3.4" fill="#ffd24a"/><circle cx="125" cy="11" r="3.4" fill="#6be58f"/><circle cx="175" cy="11" r="3.4" fill="#ff5a5a"/>
+        <circle cx="225" cy="11" r="3.4" fill="#ffd24a"/><circle cx="275" cy="11" r="3.4" fill="#6be58f"/><circle cx="325" cy="11" r="3.4" fill="#ff5a5a"/><circle cx="375" cy="11" r="3.4" fill="#ffd24a"/>
+      </g>
+      <g stroke="#cfd8d2" stroke-width="1">
+        <line x1="170" y1="14" x2="170" y2="36"/><line x1="200" y1="14" x2="200" y2="50"/><line x1="230" y1="14" x2="230" y2="32"/>
+      </g>
+      <circle cx="170" cy="46" r="10" fill="#d62839"/><circle cx="167" cy="42" r="3" fill="#fff" opacity=".45"/>
+      <circle cx="200" cy="60" r="10" fill="#f4c542"/><circle cx="197" cy="56" r="3" fill="#fff" opacity=".5"/>
+      <circle cx="230" cy="42" r="10" fill="#e8eef2"/><circle cx="227" cy="38" r="3" fill="#fff" opacity=".7"/>
+      <rect x="166" y="32" width="8" height="4" fill="#c9a227"/><rect x="196" y="46" width="8" height="4" fill="#c9a227"/><rect x="226" y="28" width="8" height="4" fill="#c9a227"/>
+    </svg>
+  </div>
+  <!-- HANUKKAH BACKDROP (bottom half) -->
+  <div class="half hn">
+    <svg viewBox="0 0 400 440" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="gh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16398f"/><stop offset="1" stop-color="#091c52"/></linearGradient>
+        <pattern id="st" width="64" height="64" patternUnits="userSpaceOnUse"><circle cx="9" cy="14" r="1.7" fill="#ffe08a" opacity=".6"/><circle cx="44" cy="30" r="1.2" fill="#fff" opacity=".5"/><circle cx="24" cy="52" r="1.5" fill="#ffe08a" opacity=".5"/><circle cx="58" cy="58" r="1" fill="#fff" opacity=".45"/></pattern>
+        <g id="sod" fill="none" stroke="#f4d160" stroke-width="2.2" stroke-linejoin="round"><polygon points="0,-12 10.4,6 -10.4,6"/><polygon points="0,12 10.4,-6 -10.4,-6"/></g>
+        <g id="dreidel">
+          <rect x="-2" y="-18" width="4" height="12" fill="#e8b923"/><rect x="-13" y="-7" width="26" height="20" rx="3" fill="#7db3ff"/>
+          <polygon points="-13,13 13,13 0,34" fill="#3f78e0"/>
+          <text x="0" y="9" text-anchor="middle" font-size="15" font-weight="700" fill="#0b2a7a" font-family="serif">ש</text>
+        </g>
+      </defs>
+      <rect width="400" height="440" fill="url(#gh)"/><rect width="400" height="440" fill="url(#st)"/>
+      <use href="#sod" transform="translate(100,414)"/><use href="#sod" transform="translate(300,414)"/>
+      <use href="#sod" transform="translate(20,372) scale(.8)" opacity=".7"/><use href="#sod" transform="translate(380,372) scale(.8)" opacity=".7"/>
+      <use href="#dreidel" transform="translate(58,396) rotate(-14) scale(.95)"/>
+      <use href="#dreidel" transform="translate(342,396) rotate(14) scale(.95)"/>
+      <!-- Menorah -->
+      <g transform="translate(200 440) scale(.78) translate(-200 -440)">
+        <circle cx="200" cy="372" r="90" fill="#ffd24a" opacity=".09"/>
+        <g fill="none" stroke="#e8b923" stroke-width="5" stroke-linecap="round">
+          <path d="M120 392C120 418 160 424 200 424C240 424 280 418 280 392"/><path d="M147 392C147 414 172 420 200 420C228 420 253 414 253 392"/>
+          <path d="M163 392C163 410 182 416 200 416C218 416 237 410 237 392"/><path d="M181 392C181 404 191 410 200 410C209 410 219 404 219 392"/>
+          <line x1="200" y1="392" x2="200" y2="428"/>
+        </g>
+        <path d="M168 438L232 438L222 426L178 426Z" fill="#e8b923"/>
+        <g fill="#dbe8ff"><rect x="117" y="368" width="6" height="22"/><rect x="144" y="368" width="6" height="22"/><rect x="160" y="368" width="6" height="22"/><rect x="178" y="368" width="6" height="22"/>
+          <rect x="197" y="352" width="6" height="38"/><rect x="216" y="368" width="6" height="22"/><rect x="234" y="368" width="6" height="22"/><rect x="250" y="368" width="6" height="22"/><rect x="277" y="368" width="6" height="22"/></g>
+        <g fill="#ffd24a"><ellipse cx="120" cy="361" rx="3.6" ry="6.5"/><ellipse cx="147" cy="361" rx="3.6" ry="6.5"/><ellipse cx="163" cy="361" rx="3.6" ry="6.5"/><ellipse cx="181" cy="361" rx="3.6" ry="6.5"/>
+          <ellipse cx="200" cy="345" rx="3.8" ry="7"/><ellipse cx="219" cy="361" rx="3.6" ry="6.5"/><ellipse cx="237" cy="361" rx="3.6" ry="6.5"/><ellipse cx="253" cy="361" rx="3.6" ry="6.5"/><ellipse cx="280" cy="361" rx="3.6" ry="6.5"/></g>
+      </g>
+    </svg>
+  </div>
+
+  <div class="stamp" aria-live="off"><b id="sd"></b><span id="stm"></span></div>
+
+  <main class="card">
+    <section class="sec xmas" id="xmas">
+      <h2 class="title">Christmas</h2><div class="clock" role="timer" aria-label="Time until Christmas"></div><p class="sub"></p>
+      <div class="greet">Merry Christmas!</div>
+    </section>
+    <div class="rule" aria-hidden="true">✦</div>
+    <section class="sec hanu" id="hanu">
+      <h2 class="title">Hanukkah</h2><div class="clock" role="timer" aria-label="Time until Hanukkah"></div><p class="sub"></p>
+      <div class="greet">Happy Chanukkah!</div>
+    </section>
+  </main>
+
+  <button id="tb" aria-label="Test controls" aria-expanded="false">🧪</button>
+  <div id="tp" hidden>
+    <button data-m="">Live (real dates)</button>
+    <button data-m="soon">Ends in ~1 minute</button>
+    <button data-m="celebrate">Show celebration now</button>
+  </div>
+</div>
+
+<script>
+/* ── SETTINGS ───────────────────────────────────────────────
+   Hanukkah begins at sundown. Map: year → December day it begins.
+   Add future years here. HANUKKAH_HOUR is the local hour (24h) used as "sundown". */
+const HANUKKAH_START = {2026:4, 2027:24, 2028:12};
+const HANUKKAH_HOUR = 17;
+const CELEBRATE_MS = 24*60*60*1000;           // celebration shows for the first day
+const DAY=864e5, HR=36e5, MIN=6e4;
+
+const HOLIDAYS = {
+  xmas: {date:y=>new Date(y,11,25,0,0), sub:t=>t.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})},
+  hanu: {date:y=>HANUKKAH_START[y]?new Date(y,11,HANUKKAH_START[y],HANUKKAH_HOUR,0):null,
+         sub:t=>'Begins at sundown · '+t.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}
+};
+
+/* ── TEST MODE: ?test=soon | ?test=celebrate, or the 🧪 button ── */
+let testMode = new URLSearchParams(location.search).get('test') || '';
+let testT0 = Date.now();
+
+/* ── FLIP TILE ── */
+function makeTile(){
+  const el=document.createElement('div'); el.className='tile'; el.dataset.v='';
+  el.innerHTML='<div class="h t"><span></span></div><div class="h b"><span></span></div>';
+  return el;
+}
+function setTile(el,v){
+  const cur=el.dataset.v; if(cur===v) return;
+  const top=el.querySelector('.t span'), bot=el.querySelector('.b span');
+  el.querySelectorAll('.flap').forEach(f=>f.remove());
+  clearTimeout(el._t);
+  if(cur===''){ top.textContent=bot.textContent=v; el.dataset.v=v; return; }
+  top.textContent=v; bot.textContent=cur;
+  const ft=document.createElement('div'); ft.className='flap ft'; ft.innerHTML='<span>'+cur+'</span>';
+  const fb=document.createElement('div'); fb.className='flap fb'; fb.innerHTML='<span>'+v+'</span>';
+  el.append(ft,fb); el.dataset.v=v;
+  el._t=setTimeout(()=>{bot.textContent=v; ft.remove(); fb.remove();},620);
+}
+function buildClock(sec){
+  const clock=sec.querySelector('.clock'), tiles=[];
+  ['d','h','m'].forEach(u=>{
+    const g=document.createElement('div'); g.className='grp';
+    const a=makeTile(), b=makeTile(), l=document.createElement('span'); l.className='unit'; l.textContent=u;
+    g.append(a,b,l); clock.appendChild(g); tiles.push(a,b);
+  });
+  return tiles;
+}
+
+/* ── STATE ── */
+function stateFor(key,now){
+  if(testMode==='celebrate') return {t:new Date(now),live:true};
+  if(testMode==='soon'){const t=new Date(testT0+65000); return {t,live:now>=t.getTime()};}
+  const y=new Date(now).getFullYear();
+  for(let yr=y-1;yr<=y+2;yr++){
+    const t=HOLIDAYS[key].date(yr);
+    if(t && now < t.getTime()+CELEBRATE_MS) return {t,live:now>=t.getTime()};
+  }
+  return null;
+}
+const UI={};
+for(const k in HOLIDAYS){const sec=document.getElementById(k); UI[k]={sec,tiles:buildClock(sec),sub:sec.querySelector('.sub'),key:''};}
+
+function render(){
+  const now=Date.now(), d=new Date(now);
+  document.getElementById('sd').textContent=d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+  document.getElementById('stm').textContent=d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+  for(const k in UI){
+    const u=UI[k], s=stateFor(k,now);
+    if(!s) continue;
+    let diff=Math.max(0,s.t.getTime()-now);
+    const dd=Math.floor(diff/DAY), hh=Math.floor(diff%DAY/HR), mm=Math.floor(diff%HR/MIN);
+    const key=s.live?'live':dd+':'+hh+':'+mm;
+    if(key===u.key) continue;                       // only redraw when the minute changes
+    u.key=key;
+    u.sec.classList.toggle('live',s.live);
+    u.sub.textContent=HOLIDAYS[k].sub(s.t);
+    [dd,hh,mm].forEach((n,i)=>{const p=String(n).padStart(2,'0'); setTile(u.tiles[i*2],p[0]); setTile(u.tiles[i*2+1],p[1]);});
+  }
+}
+render(); setInterval(render,1000);
+
+/* ── TEST PANEL ── */
+const tb=document.getElementById('tb'), tp=document.getElementById('tp');
+function markTest(){tp.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===testMode));}
+tb.onclick=()=>{tp.hidden=!tp.hidden; tb.setAttribute('aria-expanded',String(!tp.hidden)); markTest();};
+tp.onclick=e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  testMode=b.dataset.m; testT0=Date.now();
+  for(const k in UI) UI[k].key='';
+  markTest(); render(); tp.hidden=true; tb.setAttribute('aria-expanded','false');
+};
+</script>
+</body>
+</html>
