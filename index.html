@@ -4,6 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Holiday Countdown</title>
+<meta name="theme-color" content="#0b1830">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Countdown">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Cinzel+Decorative:wght@700&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -16,7 +24,7 @@ html,body{height:100%;background:#04101f;overflow:hidden;font-family:'Oswald',sy
 .xm{top:0}.hn{bottom:0}
 
 /* Cream card spanning both halves */
-.card{position:absolute;left:5cqw;right:5cqw;top:19cqw;bottom:19cqw;display:flex;flex-direction:column;
+.card{position:absolute;left:5cqw;right:5cqw;top:max(19cqw,calc(env(safe-area-inset-top) + 16cqw));bottom:19cqw;display:flex;flex-direction:column;
   background:linear-gradient(180deg,#fdf6e3,#f8eed4);border:.7cqw solid #dcc072;border-radius:5cqw;
   box-shadow:0 2cqw 7cqw rgba(0,0,0,.45),inset 0 0 0 1cqw #fdf6e3,inset 0 0 0 1.3cqw #ead9a2;padding:3cqw 2cqw}
 .sec{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.4cqw;text-align:center}
@@ -59,20 +67,12 @@ html,body{height:100%;background:#04101f;overflow:hidden;font-family:'Oswald',sy
 @keyframes pop{50%{transform:scale(1.05) rotate(-1deg)}}
 @media (prefers-reduced-motion:reduce){.ft,.fb{animation-duration:.01s;animation-delay:0s}.greet{animation:none}}
 
-/* Date/time widget */
-.stamp{position:absolute;top:max(3cqw,env(safe-area-inset-top));right:4cqw;z-index:5;text-align:right;color:#fff;
-  background:rgba(6,16,32,.62);border:1px solid rgba(255,255,255,.3);border-radius:3cqw;padding:1.6cqw 3cqw;backdrop-filter:blur(6px)}
-.stamp b{display:block;font-size:3.3cqw;letter-spacing:.1em;text-transform:uppercase;font-weight:500;color:#cfe0ff}
-.stamp span{font-size:6cqw;font-weight:600;letter-spacing:.04em}
+/* Date/time widget: sits entirely above the card */
+.stamp{position:absolute;top:max(3cqw,env(safe-area-inset-top));right:4cqw;z-index:5;text-align:right;color:#fff;line-height:1.1;
+  background:rgba(6,16,32,.68);border:1px solid rgba(255,255,255,.3);border-radius:2.6cqw;padding:1.4cqw 2.8cqw;backdrop-filter:blur(6px)}
+.stamp b{display:block;font-size:3cqw;letter-spacing:.1em;text-transform:uppercase;font-weight:500;color:#cfe0ff}
+.stamp span{display:block;font-size:5.2cqw;font-weight:600;letter-spacing:.04em;margin-top:.4cqw}
 
-/* Test controls */
-#tb{position:absolute;left:2cqw;bottom:2cqw;z-index:6;width:9cqw;height:9cqw;border-radius:50%;border:1px solid rgba(255,255,255,.4);
-  background:rgba(6,16,32,.7);font-size:4.4cqw;cursor:pointer;opacity:.6}
-#tb:hover,#tb:focus-visible{opacity:1}
-#tp{position:absolute;left:2cqw;bottom:12cqw;z-index:6;background:#0b1830;border:1px solid rgba(255,255,255,.3);border-radius:3cqw;padding:2cqw;display:flex;flex-direction:column;gap:1.4cqw}
-#tp[hidden]{display:none}
-#tp button{font:500 3.6cqw 'Oswald',sans-serif;color:#fff;background:#1f52cf;border:0;border-radius:2cqw;padding:2cqw 3cqw;cursor:pointer;text-align:left}
-#tp button.on{background:#c9a227;color:#111}
 </style>
 </head>
 <body>
@@ -156,12 +156,6 @@ html,body{height:100%;background:#04101f;overflow:hidden;font-family:'Oswald',sy
     </section>
   </main>
 
-  <button id="tb" aria-label="Test controls" aria-expanded="false">🧪</button>
-  <div id="tp" hidden>
-    <button data-m="">Live (real dates)</button>
-    <button data-m="soon">Ends in ~1 minute</button>
-    <button data-m="celebrate">Show celebration now</button>
-  </div>
 </div>
 
 <script>
@@ -178,7 +172,7 @@ const HOLIDAYS = {
          sub:t=>'Begins at sundown · '+t.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}
 };
 
-/* ── TEST MODE: ?test=soon | ?test=celebrate, or the 🧪 button ── */
+/* ── TEST MODE (hidden): add ?test=soon or ?test=celebrate to the URL ── */
 let testMode = new URLSearchParams(location.search).get('test') || '';
 let testT0 = Date.now();
 
@@ -244,16 +238,7 @@ function render(){
 }
 render(); setInterval(render,1000);
 
-/* ── TEST PANEL ── */
-const tb=document.getElementById('tb'), tp=document.getElementById('tp');
-function markTest(){tp.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===testMode));}
-tb.onclick=()=>{tp.hidden=!tp.hidden; tb.setAttribute('aria-expanded',String(!tp.hidden)); markTest();};
-tp.onclick=e=>{
-  const b=e.target.closest('button'); if(!b) return;
-  testMode=b.dataset.m; testT0=Date.now();
-  for(const k in UI) UI[k].key='';
-  markTest(); render(); tp.hidden=true; tb.setAttribute('aria-expanded','false');
-};
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
 </script>
 </body>
 </html>
